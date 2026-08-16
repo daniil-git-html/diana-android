@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>D.I.A.N.A</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:#020810; color:#4A7CFF; font-family:monospace; overflow-x:hidden; min-height:100vh; user-select:none; padding-top:env(safe-area-inset-top,0); }
+
+.grid-bg { position:fixed; width:100%; height:100%; background-image:linear-gradient(rgba(30,60,120,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(30,60,120,0.08) 1px, transparent 1px); background-size:40px 40px; z-index:0; pointer-events:none; }
+.scan-line { position:fixed; width:100%; height:2px; background:linear-gradient(90deg, transparent, rgba(74,124,255,0.4), transparent); animation:scan 4s linear infinite; z-index:1; pointer-events:none; }
+@keyframes scan { 0% { top:-2px; } 100% { top:100%; } }
+.app { position:relative; z-index:2; padding:0 0 48px; }
+
+/* TOPBAR */
+.topbar { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid rgba(30,60,120,0.4); background:rgba(2,8,16,0.95); }
+.topbar-l { font-size:10px; color:#1A4A8A; letter-spacing:2px; }
+.topbar-c { font-size:10px; color:#00AA55; letter-spacing:3px; animation:blink-s 2s ease-in-out infinite; }
+.topbar-r { font-size:10px; color:#0D2A5A; }
+@keyframes blink-s { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* AVATAR */
+.avatar-section { display:flex; flex-direction:column; align-items:center; padding:8vw 0 4vw; }
+.avatar-wrap { position:relative; width:55vw; height:55vw; max-width:240px; max-height:240px; }
+.ring { position:absolute; border-radius:50%; border:1px solid transparent; }
+.ring-1 { inset:0; border-color:rgba(26,58,122,0.6); animation:rot 12s linear infinite; }
+.ring-2 { inset:6%; border-color:rgba(74,124,255,0.5); border-top-color:rgba(74,124,255,0.9); animation:rot 8s linear infinite reverse; }
+.ring-3 { inset:11%; border-color:rgba(0,200,255,0.2); border-right-color:rgba(0,200,255,0.6); animation:rot 15s linear infinite; }
+@keyframes rot { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+.ring-4 { inset:-4%; border-color:rgba(0,200,255,0.15); border-bottom-color:rgba(0,200,255,0.5); animation:rot 20s linear infinite reverse; }
+.ring-5 { inset:-9%; border-color:rgba(74,124,255,0.08); border-left-color:rgba(74,124,255,0.3); animation:rot 25s linear infinite; }
+.pulse-ring-2 { animation:pulse-o 3s ease-out infinite 1.5s; opacity:0.3; }
+.avatar-inner { position:absolute; inset:13%; border-radius:50%; background:#040D1E; overflow:hidden; border:2px solid rgba(74,124,255,0.4); z-index:5; box-shadow:0 0 20px rgba(74,124,255,0.2) inset; }
+.avatar-inner img { width:100%; height:100%; object-fit:cover; object-position:center top; }
+.pulse-ring { position:absolute; inset:0; border-radius:50%; border:1px solid rgba(74,124,255,0.3); animation:pulse-o 3s ease-out infinite; pointer-events:none; }
+@keyframes pulse-o { 0%{transform:scale(1);opacity:0.5} 100%{transform:scale(1.2);opacity:0} }
+.diana-name { margin-top:2vh; font-size:8vw; color:#4A7CFF; font-weight:bold; letter-spacing:8px; text-shadow:0 0 20px rgba(74,124,255,0.5); }
+.diana-sub { font-size:2.5vw; color:#1A3A7A; letter-spacing:4px; margin-top:4px; }
+.online-badge { display:flex; align-items:center; gap:8px; margin-top:12px; padding:6px 18px; border:1px solid rgba(0,170,85,0.3); border-radius:20px; background:rgba(0,40,20,0.4); }
+.online-dot { width:6px; height:6px; background:#00FF88; border-radius:50%; box-shadow:0 0 8px #00FF88; animation:pd 1.5s ease-in-out infinite; }
+@keyframes pd { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+.online-text { font-size:11px; color:#00AA55; letter-spacing:3px; }
+
+.hud-divider { height:1px; background:linear-gradient(90deg, transparent, rgba(74,124,255,0.4), transparent); margin:8px 0; }
+
+/* CARDS */
+.card { margin:10px 14px 0; padding:14px; background:rgba(4,13,26,0.85); border:1px solid rgba(13,32,64,0.8); border-radius:6px; position:relative; }
+.card::before { content:''; position:absolute; left:0; top:8px; bottom:8px; width:2px; background:linear-gradient(180deg, transparent, #4A7CFF, transparent); }
+.card-title { font-size:9px; color:#1E4A8A; letter-spacing:2px; margin-bottom:10px; }
+.typing-text { font-size:14px; color:#C8D8FF; line-height:1.6; min-height:20px; }
+.cursor { display:inline-block; width:8px; height:14px; background:#4A7CFF; animation:bc 1s step-end infinite; vertical-align:middle; margin-left:2px; }
+@keyframes bc { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ACTIONS */
+.actions { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:10px 14px 0; }
+.action-btn { padding:14px 4px; background:rgba(4,13,26,0.8); border:1px solid rgba(13,32,64,0.8); border-radius:4px; text-align:center; cursor:pointer; transition:all 0.15s; }
+.action-btn:active { background:rgba(74,124,255,0.15); border-color:rgba(74,124,255,0.5); transform:scale(0.96); }
+.action-label { font-size:12px; color:#4A7CFF; font-weight:bold; letter-spacing:1px; }
+.action-sub { font-size:8px; color:#1A3A7A; letter-spacing:2px; margin-top:4px; }
+
+/* SYS ROWS */
+.sys-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(7,15,26,0.8); }
+.sys-row:last-child { border-bottom:none; }
+.sys-label { font-size:10px; color:#1A3A7A; letter-spacing:1px; }
+.sys-value { font-size:11px; color:#4A7CFF; font-weight:bold; }
+.sys-name { font-size:11px; color:#2A4A7A; }
+.sys-val { font-size:11px; font-weight:bold; }
+.sys-val.active { color:#00FF88; }
+.sys-val.inactive { color:#FF4444; }
+
+/* CHAR SECTION */
+.char-active-card { margin:10px 14px 0; padding:14px; background:rgba(4,13,26,0.95); border:1px solid rgba(74,124,255,0.25); border-radius:8px; display:flex; align-items:center; gap:12px; box-shadow:0 0 20px rgba(74,124,255,0.08); }
+.char-avatar-sm { width:52px; height:52px; border-radius:50%; border:1px solid rgba(74,124,255,0.4); overflow:hidden; background:#040D1E; flex-shrink:0; }
+.char-avatar-sm img { width:100%; height:100%; object-fit:cover; object-position:center 15%; }
+.char-info { flex:1; }
+.char-name-sm { font-size:14px; color:#4A7CFF; font-weight:bold; letter-spacing:2px; }
+.char-sub-sm { font-size:9px; color:#1A3A7A; letter-spacing:1px; margin-top:3px; }
+.gear-btn { width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px; border:1px solid rgba(13,32,64,0.8); border-radius:4px; color:#1A3A7A; transition:all 0.2s; flex-shrink:0; }
+.gear-btn.open { color:#4A7CFF; border-color:#4A7CFF; background:rgba(74,124,255,0.1); }
+
+/* SETTINGS PANEL */
+.char-settings-panel { display:none; margin:2px 14px 0; padding:14px; background:rgba(4,13,26,0.95); border:1px solid rgba(74,124,255,0.15); border-top:none; border-radius:0 0 8px 8px; }
+.char-settings-panel.open { display:block; }
+.setting-row { display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid rgba(7,15,26,0.8); }
+.setting-row:last-child { border-bottom:none; }
+.setting-label { font-size:10px; color:#4A6A9A; letter-spacing:1px; }
+.slider-wrap { display:flex; align-items:center; gap:8px; }
+.diana-slider { width:110px; accent-color:#4A7CFF; }
+.slider-val { font-size:11px; color:#4A7CFF; min-width:30px; text-align:right; }
+
+/* JACKET COLORS */
+.jacket-grid { display:flex; gap:7px; margin-top:10px; }
+.jacket-card { flex:1; padding:10px 4px 8px; background:rgba(2,8,16,0.8); border:1px solid rgba(13,32,64,0.8); border-radius:6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; transition:all 0.15s; }
+.jacket-card.active { border-color:var(--jc); background:rgba(74,124,255,0.06); }
+.jacket-dot { width:26px; height:26px; border-radius:50%; border:2px solid var(--jc); background:var(--jbg); transition:all 0.15s; }
+.jacket-card.active .jacket-dot { box-shadow:0 0 10px var(--jc); }
+.jacket-lbl { font-size:8px; color:#1A3A7A; letter-spacing:1px; text-align:center; }
+.jacket-card.active .jacket-lbl { color:var(--jc); }
+
+/* CHAR LIST */
+.char-list { margin:12px 14px 0; display:flex; flex-direction:column; gap:8px; }
+.char-list-title { font-size:9px; color:#1E4A8A; letter-spacing:2px; margin-bottom:4px; }
+.char-item { padding:12px 14px; background:rgba(4,13,26,0.85); border:1px solid rgba(13,32,64,0.8); border-radius:6px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all 0.15s; position:relative; overflow:hidden; }
+.char-item.active { border-color:rgba(74,124,255,0.5); background:rgba(74,124,255,0.06); }
+.char-item.locked { opacity:0.45; cursor:default; }
+.char-item-avatar { width:44px; height:44px; border-radius:50%; border:1px solid rgba(74,124,255,0.3); overflow:hidden; background:#040D1E; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:18px; color:#1A2A4A; }
+.char-item-avatar img { width:100%; height:100%; object-fit:cover; }
+.char-item-info { flex:1; }
+.char-item-name { font-size:13px; font-weight:bold; letter-spacing:2px; color:#4A7CFF; }
+.char-item.locked .char-item-name { color:#1A2A4A; }
+.char-item-desc { font-size:9px; color:#1A3A7A; margin-top:2px; }
+.char-item-badge { font-size:9px; padding:3px 8px; border:1px solid rgba(74,124,255,0.3); border-radius:4px; color:#1A3A7A; white-space:nowrap; }
+.char-item.active .char-item-badge { border-color:#4A7CFF; color:#4A7CFF; }
+.char-item.locked .char-item-badge { border-color:rgba(13,32,64,0.5); }
+
+/* MAIN BTN */
+.main-btn { margin:14px 14px 0; padding:16px; background:rgba(5,15,31,0.9); border:1px solid #1A4FCC; border-radius:4px; color:#4A9FFF; font-size:13px; font-weight:bold; letter-spacing:3px; text-align:center; cursor:pointer; transition:all 0.15s; }
+.main-btn:active { background:rgba(74,124,255,0.15); transform:scale(0.99); }
+.main-btn.stop { border-color:#CC1A1A; color:#FF4444; }
+
+.diary-card { margin:10px 14px 0; padding:14px; background:rgba(4,13,26,0.85); border:1px solid rgba(74,124,255,0.15); border-radius:6px; position:relative; display:none; }
+.diary-card.has-entry { display:block; }
+.diary-card::before { content:''; position:absolute; left:0; top:8px; bottom:8px; width:2px; background:linear-gradient(180deg, transparent, rgba(74,124,255,0.5), transparent); }
+.diary-text { font-size:12px; color:#8A9FCC; line-height:1.7; font-style:italic; }
+.diary-time { font-size:9px; color:#1A3A7A; margin-top:8px; letter-spacing:1px; }
+.footer { text-align:center; padding:20px 0 8px; font-size:9px; color:#0A1A30; letter-spacing:2px; }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="scan-line"></div>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-l">DIANA CORE</div>
+    <div class="topbar-c">// SYSTEM ONLINE //</div>
+    <div class="topbar-r">v3.0</div>
+  </div>
+
+  <!-- AVATAR -->
+  <div class="avatar-section">
+    <div class="avatar-wrap" onclick="Android.toggleService()">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="ring ring-3"></div>
+      <div class="ring ring-4"></div>
+      <div class="ring ring-5"></div>
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring pulse-ring-2"></div>
+      <div class="avatar-inner">
+      </div>
+    </div>
+    <div class="diana-name">D.I.A.N.A</div>
+    <div class="diana-sub">ADAPTIVE &nbsp; NEURAL &nbsp; ASSISTANT</div>
+    <div class="online-badge">
+      <div class="online-dot"></div>
+      <div class="online-text" id="status-text">ONLINE</div>
+    </div>
+  </div>
+
+  <div class="hud-divider"></div>
+
+  <!-- ПОСЛЕДНЯЯ ФРАЗА -->
+  <div class="card">
+    <div class="card-title">// ПОСЛЕДНЯЯ АКТИВНОСТЬ</div>
+    <div class="typing-text" id="phrase-text">Системы функционируют стабильно.<span class="cursor"></span></div>
+  </div>
+
+  <!-- ДЕЙСТВИЯ -->
+  <div class="actions">
+    <div class="action-btn" onclick="Android.openSettings()">
+      <div class="action-label">[ CFG ]</div>
+      <div class="action-sub">CONFIG</div>
+    </div>
+    <div class="action-btn" onclick="Android.forceSleep()">
+      <div class="action-label">[ SLP ]</div>
+      <div class="action-sub">SLEEP</div>
+    </div>
+  </div>
+
+  <!-- ПЕРСОНАЖ — активный -->
+  <div class="char-active-card">
+    <div class="char-avatar-sm">
+      <img src="file:///android_asset/diana.png" alt="Diana">
+    </div>
+    <div class="char-info">
+      <div class="char-name-sm">D.I.A.N.A</div>
+      <div class="char-sub-sm" id="char-status-text">АКТИВНА // МОДЕЛЬ v1.0</div>
+    </div>
+    <div class="gear-btn" id="gear-btn" onclick="toggleCharSettings()">⚙</div>
+  </div>
+
+  <!-- НАСТРОЙКИ ПЕРСОНАЖА -->
+  <div class="char-settings-panel" id="char-settings">
+    <div style="font-size:9px;color:#1E4A8A;letter-spacing:2px;margin-bottom:12px;">// ПАРАМЕТРЫ</div>
+
+    <!-- Размер персонажа -->
+    <div class="setting-row">
+      <span class="setting-label">РАЗМЕР ПЕРСОНАЖА</span>
+      <div class="slider-wrap">
+        <input type="range" class="diana-slider" id="size-slider" min="150" max="500" value="350" oninput="onSizeChange(this.value)">
+        <span class="slider-val" id="size-val">350</span>
+      </div>
+    </div>
+
+    <!-- Размер облачков -->
+    <div class="setting-row">
+      <span class="setting-label">РАЗМЕР ОБЛАЧКОВ</span>
+      <div class="slider-wrap">
+        <input type="range" class="diana-slider" id="bubble-slider" min="8" max="22" value="13" oninput="onBubbleSizeChange(this.value)">
+        <span class="slider-val" id="bubble-val">13</span>
+      </div>
+    </div>
+
+    <!-- Вариации куртки -->
+    <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:10px;">
+      <span class="setting-label">ВАРИАЦИЯ КУРТКИ</span>
+      <div class="jacket-grid" id="jacket-grid">
+        <div class="jacket-card active" style="--jc:#4A7CFF;--jbg:#1A3A6A" onclick="selectJacket('blue',this)">
+          <div class="jacket-dot"></div>
+          <div class="jacket-lbl">СИНИЙ</div>
+        </div>
+        <div class="jacket-card" style="--jc:#00CCBB;--jbg:#0D3A3A" onclick="selectJacket('teal',this)">
+          <div class="jacket-dot"></div>
+          <div class="jacket-lbl">БИРЮЗА</div>
+        </div>
+        <div class="jacket-card" style="--jc:#00CC66;--jbg:#0D3A1A" onclick="selectJacket('green',this)">
+          <div class="jacket-dot"></div>
+          <div class="jacket-lbl">ЗЕЛЁНЫЙ</div>
+        </div>
+        <div class="jacket-card" style="--jc:#FF44AA;--jbg:#3A1A2A" onclick="selectJacket('pink',this)">
+          <div class="jacket-dot"></div>
+          <div class="jacket-lbl">РОЗОВЫЙ</div>
+        </div>
+        <div class="jacket-card" style="--jc:#888888;--jbg:#111111" onclick="selectJacket('black',this)">
+          <div class="jacket-dot"></div>
+          <div class="jacket-lbl">ЧЁРНЫЙ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- СПИСОК ПЕРСОНАЖЕЙ -->
+  <div class="char-list">
+    <div class="char-list-title">// ДОСТУПНЫЕ ПЕРСОНАЖИ</div>
+    <div class="char-item active" onclick="selectChar('diana',this)">
+      <div class="char-item-avatar">
+        <img src="file:///android_asset/diana_avatar.png" onerror="this.src='file:///android_asset/diana.png'" alt="Diana">
+      </div>
+      <div class="char-item-info">
+        <div class="char-item-name">D.I.A.N.A</div>
+        <div class="char-item-desc">Холодная снаружи, живая внутри</div>
+      </div>
+      <div class="char-item-badge">АКТИВЕН</div>
+    </div>
+    <div class="char-item locked">
+      <div class="char-item-avatar">🔒</div>
+      <div class="char-item-info">
+        <div class="char-item-name" style="color:#1A2A4A">???</div>
+        <div class="char-item-desc">Новый персонаж в разработке</div>
+      </div>
+      <div class="char-item-badge">СКОРО</div>
+    </div>
+    <div class="char-item locked">
+      <div class="char-item-avatar">🔒</div>
+      <div class="char-item-info">
+        <div class="char-item-name" style="color:#1A2A4A">???</div>
+        <div class="char-item-desc">Новый персонаж в разработке</div>
+      </div>
+      <div class="char-item-badge">СКОРО</div>
+    </div>
+  </div>
+
+  <!-- МОНИТОРИНГ -->
+  <div class="card" style="margin-top:14px;">
+    <div class="card-title">// СИСТЕМНЫЙ МОНИТОРИНГ</div>
+    <div class="sys-row">
+      <span class="sys-label">ПАМЯТЬ</span>
+      <span class="sys-value" id="sys_ram">-- МБ</span>
+    </div>
+    <div class="sys-row">
+      <span class="sys-label">ТЕМПЕРАТУРА</span>
+      <span class="sys-value" id="sys_temp">--°C</span>
+    </div>
+    <div class="sys-row">
+      <span class="sys-label">ДИСК</span>
+      <span class="sys-value" id="sys_disk">-- МБ</span>
+    </div>
+    <div class="sys-row">
+      <span class="sys-label">НАСТРОЕНИЕ</span>
+      <span class="sys-value" id="sys_mood">CALM</span>
+    </div>
+  </div>
+
+  <!-- СОСТОЯНИЕ -->
+  <div class="card">
+    <div class="card-title">// СОСТОЯНИЕ СИСТЕМ</div>
+    <div class="sys-row">
+      <span class="sys-name">OVERLAY MODULE</span>
+      <span class="sys-val active" id="state-overlay">ACTIVE</span>
+    </div>
+    <div class="sys-row">
+      <span class="sys-name">BATTERY MONITOR</span>
+      <span class="sys-val active">ACTIVE</span>
+    </div>
+  </div>
+
+
+  <!-- ДНЕВНИК ДИАНЫ -->
+  <div class="diary-card" id="diary-card">
+    <div class="card-title">// ДНЕВНИК ДИАНЫ</div>
+    <div class="diary-text" id="diary-text"></div>
+    <div class="diary-time" id="diary-time"></div>
+  </div>
+  <div class="main-btn" id="main-btn" onclick="Android.toggleService()">ИНИЦИАЛИЗАЦИЯ ЯДРА</div>
+  <div class="footer">D.I.A.N.A CORE v3.0 &nbsp;//&nbsp; СИСТЕМЫ АКТИВНЫ</div>
+
+</div>
+<script>
+// Фраза
+function updatePhrase(text) {
+  if (!text) return;
+  var el = document.getElementById('phrase-text');
+  if (el) el.innerHTML = text + '<span class="cursor"></span>';
+}
+
+// Статус оверлея
+function updateOverlayStatus(active) {
+  var btn = document.getElementById('main-btn');
+  var overlay = document.getElementById('state-overlay');
+  var status = document.getElementById('status-text');
+  if (active) {
+    if (btn) { btn.textContent = 'ОСТАНОВИТЬ ЯДРО'; btn.className = 'main-btn stop'; }
+    if (overlay) { overlay.textContent = 'ACTIVE'; overlay.className = 'sys-val active'; }
+    if (status) status.textContent = 'ONLINE';
+  } else {
+    if (btn) { btn.textContent = 'ИНИЦИАЛИЗАЦИЯ ЯДРА'; btn.className = 'main-btn'; }
+    if (overlay) { overlay.textContent = 'INACTIVE'; overlay.className = 'sys-val inactive'; }
+    if (status) status.textContent = 'OFFLINE';
+  }
+}
+
+// Системные данные
+
+function updateDiary(entry, timestamp) {
+    var card = document.getElementById('diary-card');
+    var text = document.getElementById('diary-text');
+    var time = document.getElementById('diary-time');
+    if (card && text && entry) {
+        text.textContent = entry;
+        if (time && timestamp) time.textContent = '// ' + timestamp;
+        card.classList.add('has-entry');
+    }
+}
+function updateSysStats(ram, temp, disk, mood) {
+  var r = document.getElementById('sys_ram');
+  var t = document.getElementById('sys_temp');
+  var d = document.getElementById('sys_disk');
+  var m = document.getElementById('sys_mood');
+  if (r) r.textContent = ram + ' МБ';
+  if (t) t.textContent = temp + '°C';
+  if (d) d.textContent = disk + ' МБ';
+  if (m) m.textContent = mood.toUpperCase();
+}
+
+// Шестерёнка
+function toggleCharSettings() {
+  var panel = document.getElementById('char-settings');
+  var gear = document.getElementById('gear-btn');
+  if (panel) panel.classList.toggle('open');
+  if (gear) gear.classList.toggle('open');
+}
+
+// Размер персонажа
+function onSizeChange(val) {
+  document.getElementById('size-val').textContent = val;
+  if (window.Android) Android.setCharacterSize(parseInt(val));
+}
+
+// Размер облачков
+function onBubbleSizeChange(val) {
+  document.getElementById('bubble-val').textContent = val;
+  if (window.Android) Android.setBubbleSize(parseInt(val));
+}
+
+// Цвет куртки
+function selectJacket(color, el) {
+  var cards = document.querySelectorAll('.jacket-card');
+  for (var i = 0; i < cards.length; i++) cards[i].classList.remove('active');
+  el.classList.add('active');
+  if (window.Android) Android.setCharacterColor(color);
+}
+
+// Выбор персонажа
+function selectChar(id, el) {
+  var items = document.querySelectorAll('.char-item:not(.locked)');
+  for (var i = 0; i < items.length; i++) {
+    items[i].classList.remove('active');
+    var b = items[i].querySelector('.char-item-badge');
+    if (b) b.textContent = 'ВЫБРАТЬ';
+  }
+  el.classList.add('active');
+  var badge = el.querySelector('.char-item-badge');
+  if (badge) badge.textContent = 'АКТИВЕН';
+  if (window.Android) Android.selectCharacter(id);
+}
+</script>
+</body>
+</html>

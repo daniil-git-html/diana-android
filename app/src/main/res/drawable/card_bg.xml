@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Main background -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#08122B" />
+        </shape>
+    </item>
+    <!-- Left vertical line -->
+    <item android:right="317dp"> <!-- This is a hack for left line, better use <item android:gravity="left"> in API 23+, but for broad compatibility: -->
+        <shape android:shape="rectangle">
+            <solid android:color="#4D7CFF" />
+            <size android:width="3dp" />
+        </shape>
+    </item>
+</layer-list>

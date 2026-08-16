@@ -1,0 +1,29 @@
+# Build outputs
+*.apk
+*.dex
+*.ap_
+*.aab
+build/
+bin/
+gen/
+
+# Gradle
+.gradle/
+gradle-wrapper.jar
+gradlew
+gradlew.bat
+
+# AIDE / IDE files
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Keys and secrets
+*.jks
+*.keystore
+google-services.json
+
+# Logs
+*.log
+*.bak
